@@ -3,6 +3,7 @@ title: "为 SPDK 裸盘实现 iostat：队列深度、忙碌时间和延迟"
 description: "从队列面积和忙碌时间推导指标，并用合成输入复现 sysstat -z 的显示行为。"
 slug: spdk-nvme-userspace-iostat
 date: 2026-11-25
+image: cover.webp
 categories:
     - 技术
 tags:

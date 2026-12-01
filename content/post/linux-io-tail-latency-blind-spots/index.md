@@ -3,6 +3,7 @@ title: "为什么磁盘停顿 500 ms，读 P99 却只有 1 ms？"
 description: "用可运行的 FIFO 模型演示未完成请求与 coordinated omission 如何掩盖读尾延迟。"
 slug: linux-io-tail-latency-blind-spots
 date: 2026-11-25
+image: cover.webp
 categories:
     - 技术
 tags:

@@ -3,6 +3,7 @@ title: "FoundationDB 事务路径：冲突检测、Resolver 区间与日志持�
 description: "从一笔事务理解 FoundationDB 的读写冲突、Resolver 最近修改区间及复杂度、日志与存储的持久化分工，并分析热点重试、文件元数据建模和 TiKV 提交路径。"
 slug: foundationdb-transactions-resolvers-logging
 date: 2026-11-06
+image: cover.webp
 categories:
     - 技术
 tags:

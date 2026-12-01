@@ -132,6 +132,14 @@ section.widget:hover {
     box-shadow: var(--shadow-l2), 5px 5px 0 rgba(199, 62, 40, 0.12);
 }
 
+.article-list .article-image a[href$="/foundationdb-paper-architecture-consistency/"] img {
+    object-position: center 4%;
+}
+
+.article-list .article-image a[href$="/linux-io-tail-latency-blind-spots/"] img {
+    object-position: center 65%;
+}
+
 /* ---------- 小部件标题：红色方块标记 ---------- */
 .widget-title,
 .section-title {

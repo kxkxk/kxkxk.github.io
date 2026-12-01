@@ -3,6 +3,7 @@ title: "FoundationDB：提交结果未知时，怎样避免重复加一"
 description: "用稳定请求 ID 和事务内去重标记，区分普通冲突重试与提交结果未知。"
 slug: foundationdb-retry-idempotency
 date: 2026-11-25
+image: cover.webp
 categories:
     - 技术
 tags:

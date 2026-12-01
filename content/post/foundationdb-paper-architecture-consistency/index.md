@@ -3,6 +3,7 @@ title: "读懂 FoundationDB 论文：严格可串行化怎样走出一条快路�
 description: "从 SIGMOD 2021 论文出发，串起 FoundationDB 的角色分工、事务顺序与故障恢复，再用 7.3.77 源码分析批处理、流水线与版本向量。"
 slug: foundationdb-paper-architecture-consistency
 date: 2026-12-01
+image: cover.webp
 categories:
     - 技术
 tags:
