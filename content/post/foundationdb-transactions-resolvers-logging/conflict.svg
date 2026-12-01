@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="367" viewBox="0 0 480 367" role="img" aria-labelledby="title desc"><title id="title">两笔事务为什么会冲突</title><desc id="desc">T1 和 T2 在版本100读取相同约束。T1 在120先通过并写A；T2写B，但其对A的读取依据冲突，所以中止。</desc><defs><marker id="blue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#9bd3ff"/></marker><marker id="mint" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#92ebce"/></marker><marker id="gold" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#ffd792"/></marker></defs>
+<rect x="0" y="0" width="480" height="367" rx="16" fill="#12223a" stroke="none"/>
+<text x="24" y="36" fill="#f1f6ff" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="650">写不同的键，为什么还是冲突？</text>
+<rect x="24" y="56" width="432" height="54" rx="10" fill="#1a304c" stroke="#4c6b90"/>
+<text x="36" y="79" fill="#9bd3ff" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="650">版本 100：A = 1，B = 1</text>
+<text x="36" y="100" fill="#bdd0e6" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400">T1 和 T2 都读取 A、B</text>
+<path d="M240 111V136" fill="none" stroke="#9bd3ff" stroke-width="2" marker-end="url(#blue)"/>
+<rect x="24" y="139" width="432" height="56" rx="10" fill="#1a304c" stroke="#4c6b90"/>
+<text x="36" y="163" fill="#92ebce" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="650">T1 先通过：版本 120 写 A = 0</text>
+<text x="36" y="184" fill="#bdd0e6" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400">登记 A 的最新写入版本</text>
+<path d="M240 196V220" fill="none" stroke="#ffd792" stroke-width="2" marker-end="url(#gold)"/>
+<rect x="24" y="223" width="432" height="71" rx="10" fill="#1a304c" stroke="#4c6b90"/>
+<text x="36" y="247" fill="#ffd792" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="650">T2 想写 B = 0，先检查读过的 A</text>
+<text x="36" y="274" fill="#bdd0e6" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400">A 的写版本 120 &gt; T2 的读版本 100</text>
+<path d="M240 295V315" fill="none" stroke="#ffd792" stroke-width="2" marker-end="url(#gold)"/>
+<text x="101" y="340" fill="#f1f6ff" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="650">T2 中止，重新读再决定怎么写</text>
+</svg>

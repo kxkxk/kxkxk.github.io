@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="601" viewBox="0 0 480 601" role="img" aria-labelledby="title desc"><title id="title">FoundationDB 架构：客户端如何读写</title><desc id="desc">控制面管理角色；客户端向 GRV Proxy 取读版本、直读 StorageServer；Commit Proxy 找 Master 取版本、让 Resolver 验证，再写 TLog；StorageServer 从 TLog 后台追赶。</desc><defs><marker id="blue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#9bd3ff"/></marker><marker id="mint" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#92ebce"/></marker><marker id="gold" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#ffd792"/></marker></defs>
+<rect x="0" y="0" width="480" height="601" rx="16" fill="#12223a" stroke="none"/>
+<text x="24" y="37" fill="#f1f6ff" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="650">FoundationDB：读写分别走哪条路？</text>
+<rect x="24" y="56" width="432" height="46" rx="10" fill="#1a304c" stroke="#4c6b90"/>
+<text x="36" y="85" fill="#bdd0e6" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="400">控制面：Coordinators → ClusterController</text>
+<rect x="24" y="119" width="432" height="45" rx="10" fill="#1a304c" stroke="#4c6b90"/>
+<text x="36" y="147" fill="#f1f6ff" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="650">客户端：按版本读，写先缓存在本地</text>
+<path d="M115 164V198" fill="none" stroke="#9bd3ff" stroke-width="2" marker-end="url(#blue)"/>
+<path d="M351 164V198" fill="none" stroke="#ffd792" stroke-width="2" marker-end="url(#gold)"/>
+<rect x="24" y="201" width="184" height="65" rx="10" fill="#1a304c" stroke="#4c6b90"/>
+<rect x="264" y="201" width="192" height="65" rx="10" fill="#1a304c" stroke="#4c6b90"/>
+<text x="36" y="225" fill="#9bd3ff" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="19" font-weight="650">① GRV Proxy</text>
+<text x="36" y="249" fill="#bdd0e6" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400">取读版本 r</text>
+<text x="276" y="225" fill="#ffd792" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="19" font-weight="650">③ Commit Proxy</text>
+<text x="276" y="249" fill="#bdd0e6" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400">提交修改与冲突范围</text>
+<path d="M161 267V286H231V308" fill="none" stroke="#9bd3ff" stroke-width="2" marker-end="url(#blue)"/>
+<path d="M320 267V286H250V308" fill="none" stroke="#ffd792" stroke-width="2" marker-end="url(#gold)"/>
+<rect x="165" y="311" width="151" height="53" rx="10" fill="#1a304c" stroke="#4c6b90"/>
+<text x="177" y="333" fill="#f1f6ff" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="650">Master</text>
+<text x="177" y="354" fill="#bdd0e6" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="15" font-weight="400">版本与提交进度</text>
+<path d="M73 164H12V498H23" fill="none" stroke="#9bd3ff" stroke-width="2" marker-end="url(#blue)"/>
+<text x="26" y="450" fill="#9bd3ff" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="650">② 客户端直读</text>
+<text x="26" y="470" fill="#bdd0e6" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="15" font-weight="400">同一个逻辑快照 r</text>
+<path d="M401 267V309" fill="none" stroke="#ffd792" stroke-width="2" marker-end="url(#gold)"/>
+<rect x="329" y="311" width="127" height="53" rx="10" fill="#1a304c" stroke="#4c6b90"/>
+<text x="340" y="333" fill="#f1f6ff" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="650">Resolver</text>
+<text x="340" y="354" fill="#bdd0e6" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="15" font-weight="400">验证读取依赖</text>
+<path d="M457 232H469V440H458" fill="none" stroke="#ffd792" stroke-width="2" marker-end="url(#gold)"/>
+<rect x="268" y="411" width="188" height="58" rx="10" fill="#1a304c" stroke="#4c6b90"/>
+<text x="280" y="435" fill="#ffd792" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="650">TLog</text>
+<text x="280" y="457" fill="#bdd0e6" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400">复制日志并持久化</text>
+<path d="M360 470V495" fill="none" stroke="#92ebce" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#mint)"/>
+<rect x="24" y="499" width="432" height="54" rx="10" fill="#1a304c" stroke="#4c6b90"/>
+<text x="36" y="522" fill="#92ebce" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="650">StorageServer</text>
+<text x="36" y="544" fill="#bdd0e6" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400">应用日志后按版本提供数据</text>
+<text x="24" y="581" fill="#92ebce" font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400">绿色虚线：存储端后台拉日志，不挡提交回执</text>
+</svg>
