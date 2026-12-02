@@ -12,7 +12,7 @@ tags:
     - 事务
     - MVCC
 math: false
-draft: false
+draft: true
 ---
 
 A 有 100 元，B 有 20 元。你用一笔事务从 A 转 10 元给 B，FoundationDB 回了「提交成功」。这时，A 所在的存储节点已经更新，B 所在的节点还没跟上。如果马上查两边余额，会不会看到 **A = 90、B = 20**，凭空少了 10 元？

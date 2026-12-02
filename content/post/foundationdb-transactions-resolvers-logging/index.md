@@ -13,7 +13,7 @@ tags:
     - MVCC
     - TiKV
 math: false
-draft: false
+draft: true
 ---
 
 两个客户端同时往一个目录里创建文件。一个创建 `a.txt`，另一个创建 `b.txt`。明明文件名不同，为什么 FoundationDB 还会让其中一笔事务重试？

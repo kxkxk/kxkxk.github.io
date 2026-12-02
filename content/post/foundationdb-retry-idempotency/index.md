@@ -11,7 +11,7 @@ tags:
     - 事务
     - 幂等
 math: false
-draft: false
+draft: true
 ---
 
 计数器是 0。服务发出一笔「加 1」，提交时网络断了一下，客户端拿到 `commit_unknown_result`。现在你要不要再加一次？
