@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="529" viewBox="0 0 420 529" role="img" aria-labelledby="title desc">
+<title id="title">创建 a.txt：FoundationDB 的读写路径</title>
+<desc id="desc">3FS 元数据服务写目录项和 inode。客户端向 Proxy 取读版本后直接读取存储；提交时 Proxy 组织发号、冲突检查和复制日志持久化，StorageServer 在后台拉取日志。</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#bdd0e6"/></marker></defs>
+<rect width="420" height="529" rx="14" fill="#12223a"/>
+<g font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+<text x="20" y="34" font-size="21" font-weight="700" fill="#f1f6ff">创建 a.txt：读写分别走哪条路？</text>
+<rect x="20" y="58" width="380" height="72" rx="8" fill="#1a304c" stroke="#506e91"/>
+<text x="32" y="82" font-size="18" font-weight="700" fill="#f1f6ff">客户端：3FS 元数据服务</text>
+<text x="32" y="103" font-size="15" fill="#e1edfa">DENT(父目录, a.txt)  →  inode 731</text><text x="32" y="121" font-size="15" fill="#e1edfa">INOD(731)  →  属性、布局</text>
+<rect x="20" y="154" width="380" height="62" rx="8" fill="#1a304c" stroke="#506e91"/>
+<text x="32" y="178" font-size="18" font-weight="700" fill="#9bd3ff">① 读取：取版本，再直读存储</text>
+<text x="32" y="199" font-size="15" fill="#e1edfa">向 Proxy 取版本；向 StorageServer 读</text>
+<rect x="20" y="241" width="380" height="88" rx="8" fill="#1a304c" stroke="#506e91"/>
+<text x="32" y="265" font-size="18" font-weight="700" fill="#ffd792">② 提交：两条修改交给 Proxy</text>
+<text x="32" y="286" font-size="15" fill="#e1edfa">Sequencer 分配提交版本</text><text x="32" y="304" font-size="15" fill="#e1edfa">Resolver 检查读写冲突</text>
+<rect x="20" y="355" width="380" height="61" rx="8" fill="#1a304c" stroke="#506e91"/>
+<text x="32" y="379" font-size="18" font-weight="700" fill="#ffd792">③ 持久化：LogServer</text>
+<text x="32" y="400" font-size="15" fill="#e1edfa">等指定日志副本持久化，再回复客户端</text>
+<rect x="20" y="443" width="380" height="61" rx="8" fill="#1a304c" stroke="#506e91"/>
+<text x="32" y="467" font-size="18" font-weight="700" fill="#92ebce">④ 后台应用：StorageServer</text>
+<text x="32" y="488" font-size="15" fill="#e1edfa">拉取所需日志，维护可查询的数据</text>
+</g>
+<g stroke="#bdd0e6" fill="none" stroke-width="2" marker-end="url(#arrow)">
+<path d="M210 132V149"/><path d="M210 218V236"/><path d="M210 331V350"/><path d="M210 418V438" stroke-dasharray="4 3"/>
+</g></svg>

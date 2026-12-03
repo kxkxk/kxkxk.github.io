@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>分布式数据库 on kxkxk's blog</title><link>https://kxkxk.github.io/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E6%95%B0%E6%8D%AE%E5%BA%93/</link><description>Recent content in 分布式数据库 on kxkxk's blog</description><generator>Hugo -- gohugo.io</generator><language>zh-cn</language><lastBuildDate>Thu, 03 Dec 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://kxkxk.github.io/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E6%95%B0%E6%8D%AE%E5%BA%93/index.xml" rel="self" type="application/rss+xml"/><item><title>读 FoundationDB 论文 ①：为什么把事务、日志和存储拆开？</title><link>https://kxkxk.github.io/p/foundationdb-paper-architecture-consistency/</link><pubDate>Thu, 03 Dec 2026 00:00:00 +0000</pubDate><guid>https://kxkxk.github.io/p/foundationdb-paper-architecture-consistency/</guid><description>&lt;img src="https://kxkxk.github.io/p/foundationdb-paper-architecture-consistency/cover.webp" alt="Featured image of post 读 FoundationDB 论文 ①：为什么把事务、日志和存储拆开？" /&gt;&lt;p&gt;假设 3FS 要在目录里创建 &lt;code&gt;a.txt&lt;/code&gt;。元数据服务得记两件事：这个名字指向哪个 inode，以及那个 inode 有什么属性和数据布局。把这两件事写进数据库，大致就是下面两条记录：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;DENT(父目录, a.txt) → inode 731
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;INOD(731) → 文件属性、数据布局
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;这里的 731 是举例。3FS 的新建路径确实把目录项和 inode 写在同一笔事务里；为方便看清跨分片问题，下面假设两条键落在不同的存储分片。它们是否真的分开，取决于 FDB 当时怎么划分键范围。&lt;a class="link" href="https://github.com/deepseek-ai/3FS/blob/2dcbff5/src/meta/store/ops/BatchOperation.cc#L446-L473" target="_blank" rel="noopener"
+&gt;3FS 创建文件源码（固定版本）&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;先想一个问题：&lt;strong&gt;创建成功时，数据库一定要等这两个分片都把各自的数据文件刷盘吗？&lt;/strong&gt; FoundationDB（下文简称 FDB）的答案是不必。它先把这笔修改可靠地记入复制日志，存储节点则在后台各自拉取并应用。这就是读懂架构的起点。&lt;/p&gt;
+&lt;h2 id="跟着这笔创建走一遍"&gt;跟着这笔创建走一遍
+&lt;/h2&gt;&lt;p&gt;&lt;img src="https://kxkxk.github.io/p/foundationdb-paper-architecture-consistency/architecture.svg"
+loading="lazy"
+alt="FDB 创建 a.txt 的架构图：客户端通过 Proxy 取读版本并直读 StorageServer；两条修改作为一笔提交，由 Proxy 排序、验证并写复制日志，StorageServer 在后台拉取。"
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a class="link" href="architecture.svg" &gt;查看架构图原图&lt;/a&gt;&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;先读，才能决定写什么。&lt;/strong&gt; 元数据服务里的 FDB 客户端先向 Proxy 取读版本，例如 100，再直接向相应的 StorageServer 读取当时的目录状态。普通的键值读取不必经过提交代理转发。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;把两条修改攒在一起提交。&lt;/strong&gt; 客户端本地暂存目录项和 inode 的修改。调用提交时，它把整笔修改和相关的读取、写入范围一起交给 Proxy。不是先远程写目录项，再远程写 inode。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;提交成功等待的是日志持久化。&lt;/strong&gt; Proxy 组织版本分配和冲突检查，然后把通过的修改发给 LogServer。按论文描述，指定的日志副本确认持久化，Proxy 报告已提交进度，然后才回复客户端。StorageServer 后台拉取并应用所需的日志；它把更新刷进自己的数据文件，不是这次成功回执的前置条件。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;这里沿用论文里的 &lt;strong&gt;Proxy、Sequencer、Resolver&lt;/strong&gt; 等角色名称，重点是它们之间的职责，不把论文的图当作所有 FDB 版本的进程清单。&lt;a class="link" href="https://www.foundationdb.org/files/fdb-paper.pdf#page=3" target="_blank" rel="noopener"
+&gt;FDB 论文 §2.3–2.4，图 1&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id="发号的人为什么不顺手检查冲突"&gt;发号的人，为什么不顺手检查冲突？
+&lt;/h2&gt;&lt;p&gt;回到创建前的那次读取：客户端看到「&lt;code&gt;a.txt&lt;/code&gt; 还不存在」，才决定创建它。到提交时，有三件事要依次处理：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Sequencer 给这批提交分配版本&lt;/strong&gt;，例如 120。它回答「这批提交放在什么位置」，不查文件名有没有被别人占用。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Resolver 检查读取依据是否还成立。&lt;/strong&gt; 它检查的是键范围和写入版本，不需要重新打开目录或读取 inode 的内容。比如，&lt;code&gt;a.txt&lt;/code&gt; 对应的目录项有没有在版本 100 之后、排在本次提交之前被写过？&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Proxy 把步骤串起来。&lt;/strong&gt; 它拿到版本，向负责相关范围的 Resolver 发起检查，通过才进入日志持久化。分到 120 只是有了一个位置，不代表已通过检查，更不代表已经落盘。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;这个分工让&lt;strong&gt;全局排序&lt;/strong&gt;和&lt;strong&gt;按键范围分摊验证&lt;/strong&gt;可以同时成立。Sequencer 不必成为逐键检查的中心。至于两笔同名创建怎么决出谁重试，留给一致性篇用同一个例子继续拆。&lt;a class="link" href="https://www.foundationdb.org/files/fdb-paper.pdf#page=4" target="_blank" rel="noopener"
+&gt;FDB 论文 §2.4.1–2.4.2&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id="日志和存储为什么不直接合在一起"&gt;日志和存储为什么不直接合在一起？
+&lt;/h2&gt;&lt;p&gt;试着问三个不同的问题：&lt;strong&gt;这笔修改排在哪里？成功后在哪里找回这笔修改？下一次查文件从哪读？&lt;/strong&gt; FDB 分别用事务系统、日志系统和存储系统回答它们。&lt;/p&gt;
+&lt;p&gt;日志系统保存供恢复和后台应用的修改记录。存储系统按键范围组织可查询的数据，直接服务点查和范围读。两者都做工作，所以不能从「提交不等数据文件刷盘」推出「只写一次」或「总写入成本更低」。拆开的直接收益是：提交等待的边界，以及读服务和写入路径的扩容点，不需要绑在同一组节点上。&lt;/p&gt;
+&lt;p&gt;比如读请求变多，可以从 StorageServer 的分片和负载入手；若瓶颈在冲突检查或复制日志，单加 StorageServer 不会直接解决它。另一方面，后台应用跟不上会影响读取新版本，所以分工不等于两层没有依赖。&lt;a class="link" href="https://www.foundationdb.org/files/fdb-paper.pdf#page=4" target="_blank" rel="noopener"
+&gt;FDB 论文 §2.3.2–2.3.3、§2.4.3&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;还有一条不在每次文件创建的主路径上：&lt;strong&gt;控制面&lt;/strong&gt;保管关键配置、组织角色和故障切换。Coordinators 维护协调状态，ClusterController 负责集群的角色组织；这是不同于单次事务提交的职责。&lt;a class="link" href="https://www.foundationdb.org/files/fdb-paper.pdf#page=3" target="_blank" rel="noopener"
+&gt;FDB 论文 §2.3.1、§2.3.4–2.3.5&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id="下一篇从哪里接上"&gt;下一篇从哪里接上？
+&lt;/h2&gt;&lt;p&gt;现在知道成功回执等的是日志。那就继续用 &lt;code&gt;a.txt&lt;/code&gt;：如果目录项所在的分片已经应用了更新，inode 所在的分片还没到那个版本，马上查文件会怎样？下一篇用这个问题区分&lt;strong&gt;日志已持久化&lt;/strong&gt;、&lt;strong&gt;存储追到某个版本&lt;/strong&gt;和&lt;strong&gt;事务能看到什么&lt;/strong&gt;，再回来看并发创建时的冲突。批处理和写入成本留到性能篇。&lt;/p&gt;</description></item></channel></rss>
